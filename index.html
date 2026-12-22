@@ -18,7 +18,7 @@
         <button type="button" class="button" id="refresh" disabled>Обновить</button>
     </header>
     <main>
-        <section class="search-panel" aria-labelledby="search-title">
+        <section class="search-panel" aria-labelledby="search-title" hidden>
             <h2 id="search-title">Добавить город</h2>
             <form id="city-form">
                 <label for="city-input">Название города</label>
@@ -36,7 +36,8 @@
             <p class="section-label">Прогноз на 3 дня</p>
             <h2 id="location-name">Выберите город</h2>
             <nav id="city-list" aria-label="Выбор города"></nav>
-            <p id="weather-status" role="status">Добавьте город, чтобы увидеть прогноз.</p>
+            <p id="weather-status" role="status">Определяем местоположение...</p>
+            <button type="button" class="button" id="manual-location">Выбрать город вручную</button>
             <div class="forecast" id="forecast"></div>
         </section>
     </main>

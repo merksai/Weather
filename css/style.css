@@ -73,6 +73,10 @@ main {
     background: white;
 }
 
+.search-panel[hidden] + .weather-panel {
+    grid-column: 1 / -1;
+}
+
 #city-form label {
     display: block;
     margin-bottom: 10px;

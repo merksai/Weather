@@ -7,6 +7,8 @@ const locationName = document.getElementById("location-name");
 const weatherStatus = document.getElementById("weather-status");
 const defaultHint = cityHint.textContent;
 const forecast = document.getElementById("forecast");
+const searchPanel = document.querySelector(".search-panel");
+const manualLocation = document.getElementById("manual-location");
 
 let selectedCity = null;
 let activeCity = null;
@@ -220,3 +222,49 @@ function renderForecast(daily) {
         forecast.append(card);
     }
 }
+
+function showCityForm(message) {
+    searchPanel.hidden = false;
+    manualLocation.hidden = true;
+    if (message) {
+        locationName.textContent = "Выберите город";
+        weatherStatus.textContent = message;
+        cityInput.focus();
+    }
+}
+
+manualLocation.addEventListener("click", () => {
+    showCityForm("Выберите город из списка.");
+});
+
+function requestLocation() {
+    if (!navigator.geolocation) {
+        showCityForm("Местоположение недоступно. Выберите город вручную.");
+        return;
+    }
+
+    locationName.textContent = "Текущее местоположение";
+    weatherStatus.textContent = "Определяем местоположение...";
+
+    navigator.geolocation.getCurrentPosition(position => {
+        if (activeCity) {
+            return;
+        }
+
+        activeCity = {
+            id: "current",
+            name: "Текущее местоположение",
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+        };
+        showCityForm();
+        loadForecast(activeCity);
+    }, error => {
+        if (activeCity) {
+            return;
+        }
+        showCityForm(geolocationErrors[error.code] || geolocationErrors[2]);
+    }, { timeout: 10000 });
+}
+
+requestLocation();
