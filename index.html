@@ -6,6 +6,7 @@
     <title>Погода</title>
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
 </head>
 <body>
     <header class="page-header">
@@ -20,12 +21,14 @@
             <h2 id="search-title">Добавить город</h2>
             <form id="city-form">
                 <label for="city-input">Название города</label>
-                <input type="text" id="city-input" name="city" placeholder="Например, Москва"
-                       autocomplete="off" aria-describedby="city-hint city-error" required>
-                <ul id="suggestions" hidden></ul>
-                <p id="city-hint">Начните вводить название и выберите город из списка.</p>
+                <div class="city-field">
+                    <input type="text" id="city-input" name="city" placeholder="Например, Москва"
+                           autocomplete="off" aria-describedby="city-hint city-error" required>
+                    <ul id="suggestions" hidden></ul>
+                </div>
+                <p id="city-hint" role="status">Введите не менее двух букв и выберите город из списка.</p>
                 <p id="city-error" class="error" role="alert" hidden></p>
-                <button type="submit" class="button" disabled>Добавить</button>
+                <button type="submit" class="button">Добавить</button>
             </form>
         </section>
         <section class="weather-panel" aria-labelledby="location-name">

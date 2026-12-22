@@ -1,0 +1,131 @@
+const cityForm = document.getElementById("city-form");
+const cityInput = document.getElementById("city-input");
+const suggestions = document.getElementById("suggestions");
+const cityHint = document.getElementById("city-hint");
+const cityError = document.getElementById("city-error");
+const locationName = document.getElementById("location-name");
+const weatherStatus = document.getElementById("weather-status");
+const defaultHint = cityHint.textContent;
+
+let selectedCity = null;
+let activeCity = null;
+let searchTimer;
+let searchController;
+
+function cityLabel(city) {
+    const parts = [city.name];
+    if (city.admin1 && city.admin1 !== city.name) {
+        parts.push(city.admin1);
+    }
+    if (city.country) {
+        parts.push(city.country);
+    }
+    return parts.join(", ").replaceAll("\u0451", "е").replaceAll("\u0401", "Е");
+}
+
+function clearSuggestions() {
+    suggestions.replaceChildren();
+    suggestions.hidden = true;
+}
+
+function showCityError(message) {
+    cityError.textContent = message;
+    cityError.hidden = !message;
+    cityInput.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+cityInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchController?.abort();
+    selectedCity = null;
+    clearSuggestions();
+    showCityError("");
+    cityHint.textContent = defaultHint;
+
+    const query = cityInput.value.trim();
+    if (query.length < 2) {
+        return;
+    }
+
+    cityHint.textContent = "Ищем города...";
+    searchTimer = setTimeout(() => searchCities(query), 350);
+});
+
+async function searchCities(query) {
+    const controller = new AbortController();
+    searchController = controller;
+
+    try {
+        const url = "https://geocoding-api.open-meteo.com/v1/search?name=" +
+            encodeURIComponent(query) + "&count=5&language=ru";
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const data = await response.json();
+        if (controller.signal.aborted) {
+            return;
+        }
+
+        const cities = (data.results || []).filter(city =>
+            city.feature_code?.startsWith("PPL")
+        );
+
+        if (cities.length === 0) {
+            cityHint.textContent = defaultHint;
+            showCityError("Город не найден. Проверьте название.");
+            return;
+        }
+
+        for (const city of cities) {
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = cityLabel(city);
+            button.addEventListener("click", () => {
+                selectedCity = city;
+                cityInput.value = cityLabel(city);
+                clearSuggestions();
+                showCityError("");
+                cityHint.textContent = "Город выбран. Нажмите «Добавить».";
+                cityInput.focus();
+            });
+            item.append(button);
+            suggestions.append(item);
+        }
+
+        suggestions.hidden = false;
+        cityHint.textContent = "Выберите город из списка.";
+    } catch (error) {
+        if (error.name === "AbortError") {
+            return;
+        }
+        cityHint.textContent = defaultHint;
+        showCityError("Не удалось загрузить города. Проверьте соединение и попробуйте снова.");
+    }
+}
+
+cityForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!selectedCity) {
+        showCityError("Выберите существующий город из списка.");
+        cityInput.focus();
+        return;
+    }
+
+    activeCity = {
+        id: selectedCity.id,
+        name: cityLabel(selectedCity),
+        latitude: selectedCity.latitude,
+        longitude: selectedCity.longitude
+    };
+    locationName.textContent = activeCity.name;
+    weatherStatus.textContent = "Город выбран. Прогноз еще не загружен.";
+    cityInput.value = "";
+    selectedCity = null;
+    clearSuggestions();
+    showCityError("");
+    cityHint.textContent = defaultHint;
+});

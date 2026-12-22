@@ -89,6 +89,50 @@ main {
     font: 16px Arial, sans-serif;
 }
 
+.city-field {
+    position: relative;
+}
+
+#suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    max-height: 260px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid #b6c8da;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 8px 18px #23364a20;
+    list-style: none;
+}
+
+#suggestions button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: 14px Arial, sans-serif;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+#suggestions button:hover {
+    background: #edf4fb;
+}
+
+#city-input[aria-invalid="true"] {
+    border-color: #b3261e;
+}
+
 #city-hint {
     margin: 12px 0 20px;
     color: #596e84;
