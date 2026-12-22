@@ -9,9 +9,11 @@ const defaultHint = cityHint.textContent;
 const forecast = document.getElementById("forecast");
 const searchPanel = document.querySelector(".search-panel");
 const manualLocation = document.getElementById("manual-location");
+const cityList = document.getElementById("city-list");
 
 let selectedCity = null;
 let activeCity = null;
+let locations = [];
 let searchTimer;
 let searchController;
 let forecastController;
@@ -36,6 +38,41 @@ function showCityError(message) {
     cityError.textContent = message;
     cityError.hidden = !message;
     cityInput.setAttribute("aria-invalid", message ? "true" : "false");
+}
+
+function renderCityList() {
+    cityList.replaceChildren();
+
+    for (const city of locations) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "city-button";
+        button.textContent = city.name;
+        button.dataset.id = String(city.id);
+        button.setAttribute("aria-pressed", city.id === activeCity?.id ? "true" : "false");
+        button.addEventListener("click", () => selectCity(city));
+        cityList.append(button);
+    }
+}
+
+function selectCity(city) {
+    activeCity = city;
+    for (const button of cityList.children) {
+        button.setAttribute("aria-pressed", button.dataset.id === String(city.id) ? "true" : "false");
+    }
+    loadForecast(city);
+}
+
+function addLocation(city) {
+    const existingCity = locations.find(location => location.id === city.id);
+    if (existingCity) {
+        selectCity(existingCity);
+        return;
+    }
+
+    locations.push(city);
+    renderCityList();
+    selectCity(city);
 }
 
 cityInput.addEventListener("input", () => {
@@ -119,13 +156,12 @@ cityForm.addEventListener("submit", event => {
         return;
     }
 
-    activeCity = {
+    addLocation({
         id: selectedCity.id,
         name: cityLabel(selectedCity),
         latitude: selectedCity.latitude,
         longitude: selectedCity.longitude
-    };
-    loadForecast(activeCity);
+    });
     cityInput.value = "";
     selectedCity = null;
     clearSuggestions();
@@ -251,14 +287,13 @@ function requestLocation() {
             return;
         }
 
-        activeCity = {
+        showCityForm();
+        addLocation({
             id: "current",
             name: "Текущее местоположение",
             latitude: position.coords.latitude,
             longitude: position.coords.longitude
-        };
-        showCityForm();
-        loadForecast(activeCity);
+        });
     }, error => {
         if (activeCity) {
             return;

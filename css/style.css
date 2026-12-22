@@ -166,6 +166,41 @@ main {
     overflow-wrap: anywhere;
 }
 
+#city-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+#city-list:empty {
+    display: none;
+}
+
+.city-button {
+    max-width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #b6c8da;
+    border-radius: 10px;
+    background: white;
+    color: #23364a;
+    font: 14px Arial, sans-serif;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.city-button:hover {
+    background: #edf4fb;
+}
+
+.city-button[aria-pressed="true"] {
+    border-color: #2866a5;
+    background: #2866a5;
+    color: white;
+}
+
 #weather-status {
     margin: 0 0 28px;
     color: #596e84;
