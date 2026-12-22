@@ -4,8 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Погода</title>
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <header class="page-header">
+        <h1>
+            <img src="images/favicon.svg" alt="" width="44" height="44">
+            Погода
+        </h1>
+        <button type="button" class="button" id="refresh" disabled>Обновить</button>
+    </header>
+    <main>
+        <section class="search-panel" aria-labelledby="search-title">
+            <h2 id="search-title">Добавить город</h2>
+            <form id="city-form">
+                <label for="city-input">Название города</label>
+                <input type="text" id="city-input" name="city" placeholder="Например, Москва"
+                       autocomplete="off" aria-describedby="city-hint city-error" required>
+                <ul id="suggestions" hidden></ul>
+                <p id="city-hint">Начните вводить название и выберите город из списка.</p>
+                <p id="city-error" class="error" role="alert" hidden></p>
+                <button type="submit" class="button" disabled>Добавить</button>
+            </form>
+        </section>
+        <section class="weather-panel" aria-labelledby="location-name">
+            <p class="section-label">Прогноз на 3 дня</p>
+            <h2 id="location-name">Выберите город</h2>
+            <nav id="city-list" aria-label="Выбор города"></nav>
+            <p id="weather-status" role="status">Добавьте город, чтобы увидеть прогноз.</p>
+            <div class="forecast" id="forecast">
+                <article class="day-card">
+                    <h3>Сегодня</h3>
+                    <p class="weather-description">Прогноз не загружен</p>
+                    <p class="temperature">Нет данных</p>
+                </article>
+                <article class="day-card">
+                    <h3>Завтра</h3>
+                    <p class="weather-description">Прогноз не загружен</p>
+                    <p class="temperature">Нет данных</p>
+                </article>
+                <article class="day-card">
+                    <h3>Послезавтра</h3>
+                    <p class="weather-description">Прогноз не загружен</p>
+                    <p class="temperature">Нет данных</p>
+                </article>
+            </div>
+        </section>
+    </main>
+    <footer>
+        Данные о погоде - <a href="https://open-meteo.com/">Open-Meteo</a>
+    </footer>
 </body>
 </html>
