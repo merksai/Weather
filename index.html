@@ -6,6 +6,7 @@
     <title>Погода</title>
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/data.js" defer></script>
     <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -36,23 +37,7 @@
             <h2 id="location-name">Выберите город</h2>
             <nav id="city-list" aria-label="Выбор города"></nav>
             <p id="weather-status" role="status">Добавьте город, чтобы увидеть прогноз.</p>
-            <div class="forecast" id="forecast">
-                <article class="day-card">
-                    <h3>Сегодня</h3>
-                    <p class="weather-description">Прогноз не загружен</p>
-                    <p class="temperature">Нет данных</p>
-                </article>
-                <article class="day-card">
-                    <h3>Завтра</h3>
-                    <p class="weather-description">Прогноз не загружен</p>
-                    <p class="temperature">Нет данных</p>
-                </article>
-                <article class="day-card">
-                    <h3>Послезавтра</h3>
-                    <p class="weather-description">Прогноз не загружен</p>
-                    <p class="temperature">Нет данных</p>
-                </article>
-            </div>
+            <div class="forecast" id="forecast"></div>
         </section>
     </main>
     <footer>

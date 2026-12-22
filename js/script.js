@@ -6,11 +6,13 @@ const cityError = document.getElementById("city-error");
 const locationName = document.getElementById("location-name");
 const weatherStatus = document.getElementById("weather-status");
 const defaultHint = cityHint.textContent;
+const forecast = document.getElementById("forecast");
 
 let selectedCity = null;
 let activeCity = null;
 let searchTimer;
 let searchController;
+let forecastController;
 
 function cityLabel(city) {
     const parts = [city.name];
@@ -121,11 +123,100 @@ cityForm.addEventListener("submit", event => {
         latitude: selectedCity.latitude,
         longitude: selectedCity.longitude
     };
-    locationName.textContent = activeCity.name;
-    weatherStatus.textContent = "Город выбран. Прогноз еще не загружен.";
+    loadForecast(activeCity);
     cityInput.value = "";
     selectedCity = null;
     clearSuggestions();
     showCityError("");
     cityHint.textContent = defaultHint;
 });
+
+async function loadForecast(city) {
+    forecastController?.abort();
+    const controller = new AbortController();
+    forecastController = controller;
+    locationName.textContent = city.name;
+    forecast.replaceChildren();
+    weatherStatus.className = "";
+    weatherStatus.textContent = "Загружаем прогноз...";
+
+    try {
+        const params = new URLSearchParams({
+            latitude: city.latitude,
+            longitude: city.longitude,
+            daily: "weather_code,temperature_2m_max,temperature_2m_min",
+            timezone: "auto",
+            forecast_days: 3
+        });
+        const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params, {
+            signal: controller.signal
+        });
+        if (!response.ok) {
+            throw new Error();
+        }
+
+        const data = await response.json();
+        if (controller.signal.aborted) {
+            return;
+        }
+
+        const daily = data.daily;
+        if (!daily || !Array.isArray(daily.time) || daily.time.length !== 3) {
+            throw new Error();
+        }
+
+        for (let i = 0; i < 3; i++) {
+            if (!Number.isFinite(daily.temperature_2m_max?.[i]) ||
+                !Number.isFinite(daily.temperature_2m_min?.[i]) ||
+                !Number.isFinite(daily.weather_code?.[i])) {
+                throw new Error();
+            }
+        }
+
+        renderForecast(daily);
+        weatherStatus.textContent = "Прогноз загружен.";
+    } catch (error) {
+        if (error.name === "AbortError") {
+            return;
+        }
+        forecast.replaceChildren();
+        weatherStatus.className = "error";
+        weatherStatus.textContent = "Не удалось загрузить прогноз. Проверьте соединение и попробуйте снова.";
+    }
+}
+
+function renderForecast(daily) {
+    for (let i = 0; i < 3; i++) {
+        const card = document.createElement("article");
+        card.className = "day-card";
+
+        const title = document.createElement("h3");
+        title.textContent = dayNames[i];
+
+        const date = document.createElement("time");
+        date.className = "forecast-date";
+        date.dateTime = daily.time[i];
+        date.textContent = new Date(daily.time[i] + "T12:00:00").toLocaleDateString("ru-RU", {
+            day: "numeric",
+            month: "long"
+        });
+
+        const description = document.createElement("p");
+        description.className = "weather-description";
+        description.textContent = weatherDescriptions[daily.weather_code[i]] || "Описание недоступно";
+
+        const temperature = document.createElement("p");
+        temperature.className = "temperature";
+        const label = document.createElement("span");
+        label.className = "temperature-label";
+        label.textContent = "Макс.";
+        temperature.append(label, Math.round(daily.temperature_2m_max[i]) + " °C");
+
+        const minimum = document.createElement("p");
+        minimum.className = "minimum";
+        minimum.textContent = "Мин. " + Math.round(daily.temperature_2m_min[i]) + " °C";
+
+        card.append(title, date, description, temperature, minimum);
+        forecast.append(card);
+    }
+}
