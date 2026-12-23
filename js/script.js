@@ -10,6 +10,7 @@ const forecast = document.getElementById("forecast");
 const searchPanel = document.querySelector(".search-panel");
 const manualLocation = document.getElementById("manual-location");
 const cityList = document.getElementById("city-list");
+const refreshButton = document.getElementById("refresh");
 
 let selectedCity = null;
 let activeCity = null;
@@ -17,6 +18,40 @@ let locations = [];
 let searchTimer;
 let searchController;
 let forecastController;
+
+function restoreLocations() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("weather-state"));
+        if (!Array.isArray(saved?.locations)) {
+            return;
+        }
+
+        locations = saved.locations.filter(city =>
+            city && (city.id === "current" || Number.isInteger(city.id) && city.id > 0) &&
+            typeof city.name === "string" && city.name.trim() &&
+            Number.isFinite(city.latitude) && Math.abs(city.latitude) <= 90 &&
+            Number.isFinite(city.longitude) && Math.abs(city.longitude) <= 180
+        );
+        locations = locations.filter((city, index) =>
+            locations.findIndex(item => item.id === city.id) === index
+        );
+        activeCity = locations.find(city => city.id === saved.activeCityId) || locations[0] || null;
+    } catch {
+        locations = [];
+        activeCity = null;
+    }
+}
+
+function saveLocations() {
+    try {
+        localStorage.setItem("weather-state", JSON.stringify({
+            locations: locations,
+            activeCityId: activeCity.id
+        }));
+    } catch {
+        return;
+    }
+}
 
 function cityLabel(city) {
     const parts = [city.name];
@@ -60,6 +95,7 @@ function selectCity(city) {
     for (const button of cityList.children) {
         button.setAttribute("aria-pressed", button.dataset.id === String(city.id) ? "true" : "false");
     }
+    saveLocations();
     loadForecast(city);
 }
 
@@ -173,6 +209,7 @@ async function loadForecast(city) {
     forecastController?.abort();
     const controller = new AbortController();
     forecastController = controller;
+    refreshButton.disabled = true;
     locationName.textContent = city.name;
     forecast.replaceChildren();
     weatherStatus.className = "";
@@ -187,7 +224,8 @@ async function loadForecast(city) {
             forecast_days: 3
         });
         const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params, {
-            signal: controller.signal
+            signal: controller.signal,
+            cache: "no-store"
         });
         if (!response.ok) {
             throw new Error();
@@ -213,13 +251,17 @@ async function loadForecast(city) {
 
         renderForecast(daily);
         weatherStatus.textContent = "Прогноз загружен.";
-    } catch (error) {
-        if (error.name === "AbortError") {
+    } catch {
+        if (controller.signal.aborted) {
             return;
         }
         forecast.replaceChildren();
         weatherStatus.className = "error";
         weatherStatus.textContent = "Не удалось загрузить прогноз. Проверьте соединение и попробуйте снова.";
+    } finally {
+        if (!controller.signal.aborted) {
+            refreshButton.disabled = false;
+        }
     }
 }
 
@@ -302,4 +344,17 @@ function requestLocation() {
     }, { timeout: 10000 });
 }
 
-requestLocation();
+refreshButton.addEventListener("click", () => {
+    if (activeCity) {
+        loadForecast(activeCity);
+    }
+});
+
+restoreLocations();
+if (activeCity) {
+    showCityForm();
+    renderCityList();
+    selectCity(activeCity);
+} else {
+    requestLocation();
+}
